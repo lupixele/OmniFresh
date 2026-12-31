@@ -1,0 +1,625 @@
+/* Framework5 supplies the surfaces and type for both the React kit and the
+   older Tailwind screens. Keep the kit's structural and accessibility APIs. */
+html:root.ci-theme[data-f5-accent] {
+  --f5-font: "Urbanist", "Inter", system-ui, sans-serif;
+  --ci-font-ui: var(--f5-font);
+  --ci-font-display: var(--f5-font-display);
+  --ci-color-background: var(--f5-bg);
+  --ci-color-canvas: var(--f5-bg);
+  --ci-color-surface: var(--f5-surface-1);
+  --ci-color-surface-subtle: var(--f5-surface-inset);
+  --ci-color-surface-muted: var(--f5-surface-2);
+  --ci-color-foreground: var(--f5-text);
+  --ci-color-text: var(--f5-text);
+  --ci-color-heading: var(--f5-text);
+  --ci-color-brand-mark: var(--f5-text);
+  --ci-color-text-muted: var(--f5-text-2);
+  --ci-color-text-subtle: var(--f5-text-3);
+  --ci-color-border-subtle: var(--f5-line);
+  --ci-color-border: var(--f5-line-strong);
+  --ci-color-border-strong: var(--f5-text-3);
+  --ci-color-accent: var(--f5-accent);
+  --ci-color-accent-hover: var(--f5-accent-2);
+  --ci-color-accent-ink: var(--route-ink);
+  --ci-color-accent-active: var(--route-ink);
+  --ci-color-accent-foreground: var(--f5-on-accent);
+  --ci-color-accent-surface-subtle: color-mix(in oklab, var(--f5-accent) 10%, var(--f5-surface-1));
+  --ci-color-accent-surface-strong: var(--f5-accent-soft);
+  --ci-color-accent-surface-range: var(--f5-accent-soft);
+  --ci-color-focus: var(--route-ink);
+  --ci-color-focus-ring: var(--route-ink);
+  --ci-color-control-active-bg: var(--f5-accent);
+  --ci-color-control-active-fg: var(--f5-on-accent);
+  --ci-color-control-thumb: var(--f5-text-2);
+  --ci-color-control-thumb-checked: var(--f5-on-accent);
+  --ci-button-primary-bg: var(--f5-accent);
+  --ci-button-primary-hover: var(--f5-accent-2);
+  --ci-button-primary-fg: var(--f5-on-accent);
+  --ci-button-accent-bg: var(--f5-accent);
+  --ci-button-accent-fg: var(--f5-on-accent);
+  --ci-sidebar-active-bg: var(--f5-accent-soft);
+  --ci-sidebar-active-fg: var(--route-ink);
+  --ci-field-bg: var(--f5-surface-inset);
+  --ci-field-border: var(--f5-line-strong);
+  --ci-radius-control: var(--f5-radius-sm);
+  --ci-radius-surface: var(--f5-radius-lg);
+  --ci-radius-surface-nested: var(--f5-radius-md);
+  --ci-chart-1: var(--f5-accent);
+  --ci-chart-1-ink: var(--route-ink);
+  --ci-chart-1-subtle: var(--f5-accent-soft);
+  --route-ink: var(--f5-accent);
+  --route-bottom: calc(
+    var(--f5-navbar-h) + max(env(safe-area-inset-bottom), var(--f5-navbar-gap)) + var(--f5-space-5)
+  );
+  --f5-z-navbar: 15;
+}
+
+html:root[data-f5-accent][dir="rtl"] {
+  --ci-font-ui: "Vazirmatn", var(--f5-font);
+  --ci-font-display: var(--ci-font-ui);
+}
+html:root[data-f5-accent]:not([data-ci-appearance]) {
+  --f5-accent: #9dff3a;
+  --f5-accent-rgb: 157 255 58;
+}
+html:root[data-f5-accent][data-theme="dark"] {
+  --ci-color-success: var(--f5-success);
+  --ci-color-success-bg: var(--f5-success-soft);
+  --ci-color-warning: var(--f5-warning);
+  --ci-color-warning-bg: var(--f5-warning-soft);
+  --ci-color-danger: var(--f5-danger);
+  --ci-color-danger-bg: var(--f5-danger-soft);
+}
+
+/* Framework5 v1 ships a dark palette. Adapt its tokens for saved light
+   and system preferences, keeping the light palette's original canvas. */
+html:root[data-f5-accent][data-theme="light"] {
+  --f5-bg: #f3f1e9;
+  --f5-surface-1: #fff;
+  --f5-surface-inset: #f8f8f6;
+  --f5-surface-2: #ececea;
+  --f5-surface-3: #dcdcd9;
+  --f5-surface-4: #cececc;
+  --f5-text: #1b1b20;
+  --f5-text-2: #525259;
+  --f5-text-3: #65656b;
+  --f5-line: rgb(20 20 25 / 10%);
+  --f5-line-strong: rgb(20 20 25 / 20%);
+  --f5-glass-bg: rgb(255 255 255 / 84%);
+  --f5-glass-bg-solid: white;
+  --f5-glass-line: var(--f5-line);
+  --f5-shadow-float: 0 10px 36px rgb(33 32 30 / 15%);
+  --route-ink: #9a3900;
+}
+html:root[data-f5-accent][data-theme="light"]:not([data-ci-appearance]) {
+  --f5-bg: var(--ci-neutral-25);
+  --route-ink: var(--ci-lime-800);
+}
+html[data-theme="light"] .f5-widget__body {
+  box-shadow: inset 0 0 0 1px var(--f5-line);
+}
+html[data-theme="light"] .f5-navbar__item[aria-current] .f5-navbar__label {
+  color: var(--route-ink);
+}
+
+/* The shell has one scrolling viewport. The dock floats inside it and
+   follows its centre as the full navigation opens on either side. */
+.route-scroll {
+  scroll-padding-block: var(--f5-space-4) var(--route-bottom);
+  scrollbar-gutter: stable both-edges;
+}
+.route-scroll > div:has(.route-home-title) {
+  max-width: 100rem;
+}
+.route-scroll > div > :last-child::after {
+  content: "";
+  display: block;
+  height: var(--route-bottom);
+}
+.ci-sidebar-inset > .route-dock {
+  position: absolute;
+}
+.route-dock .f5-navbar__item {
+  text-decoration: none;
+}
+.route-dock .f5-navbar__label {
+  font-family: var(--f5-font-ui);
+}
+.ci-sidebar-inset .ci-sidebar-shell-header {
+  gap: var(--f5-space-3);
+  border: none;
+  background: transparent;
+  padding-inline: var(--f5-gutter);
+}
+.ci-sidebar-shell-header .ci-sidebar-trigger,
+.route-tools .ci-button--size-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--f5-radius-pill);
+  padding: 0;
+  border: 0;
+  background: var(--f5-surface-1);
+  box-shadow: inset 0 0 0 1px var(--f5-line);
+}
+.ci-sidebar-shell-header .ci-sidebar-trigger:hover,
+.route-tools .ci-button--size-icon:hover {
+  background: var(--f5-surface-3);
+}
+.route-tools .ci-button--outline {
+  background: var(--f5-surface-1);
+  border-color: var(--f5-line);
+}
+.ci-sidebar-provider .ci-sidebar {
+  border-color: var(--f5-line);
+}
+.ci-sidebar__menu-button,
+.ci-sidebar__group-trigger {
+  border-radius: var(--f5-radius-md);
+}
+.ci-sidebar__group-trigger-label,
+.ci-eyebrow,
+.route-kicker {
+  font: var(--f5-fw-regular) var(--f5-fs-xs)/1.4 var(--f5-font-eyebrow);
+  letter-spacing: 0.09em;
+  color: var(--f5-text-2);
+  text-transform: uppercase;
+}
+.ci-sidebar__menu-button[data-active="true"] .text-text-muted {
+  color: inherit;
+}
+.route-scroll .ci-breadcrumb {
+  font: var(--f5-fs-xs)/1.5 var(--f5-font-ui);
+  color: var(--f5-text-2);
+}
+
+/* Hierarchy across the settings, providers, logs, usage and editor pages. */
+.ci-theme
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .ci-heading,
+    .ci-card__title,
+    .ci-dialog__title,
+    .ci-section-header__title
+  ) {
+  font-family: var(--ci-font-display);
+  font-weight: var(--f5-fw-bold);
+  letter-spacing: var(--f5-tracking-snug);
+}
+.ci-theme .ci-page-header .ci-page-header__title,
+.route-heading {
+  font: var(--f5-fw-black) var(--f5-fs-3xl)/1.08 var(--ci-font-display);
+  letter-spacing: var(--f5-tracking-tight);
+  text-wrap: balance;
+}
+.ci-theme .ci-page-header .ci-page-header__description {
+  max-width: 68ch;
+  margin-top: var(--f5-space-2);
+  font: var(--f5-fs-md)/1.45 var(--f5-font-ui);
+  color: var(--f5-text-2);
+  text-wrap: pretty;
+}
+.ci-page-header__row {
+  flex-wrap: wrap;
+  gap: var(--f5-space-4);
+}
+.ci-page-header__actions,
+.ci-card__action {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.ci-theme :is(.ci-section-header__title, .ci-dialog__title) {
+  font-size: var(--f5-fs-lg);
+  line-height: var(--f5-lh-snug);
+}
+.ci-theme :is(.ci-stat__value, .ci-metric-trend__value, .f5-stat__value) {
+  font-family: var(--ci-font-display);
+  font-weight: var(--f5-fw-black);
+  letter-spacing: var(--f5-tracking-tight);
+  font-variant-numeric: tabular-nums;
+}
+.ci-stat__label,
+.ci-card__description,
+.ci-badge,
+.ci-table__head,
+.ci-field__label {
+  font-family: var(--f5-font-ui);
+}
+
+@layer components {
+  .ci-theme .ci-card:not([data-surface]):not(.ci-brand-tint),
+  .ci-metric-card,
+  .ci-workflow-guide {
+    border-radius: var(--f5-radius-lg);
+    background: var(--f5-surface-1);
+    border-color: var(--f5-line);
+    box-shadow:
+      inset 0 0 0 var(--f5-space-2) var(--f5-surface-1),
+      inset 0 0 0 9px var(--f5-line);
+  }
+  .ci-card[data-surface="inset"],
+  .ci-card .ci-card:not(.ci-brand-tint) {
+    border-radius: var(--f5-radius-md);
+    background: var(--f5-surface-inset);
+    box-shadow: none;
+  }
+  .ci-theme .ci-card.oi-card--hover:hover {
+    border-color: var(--f5-line-strong);
+    background-color: var(--f5-surface-2);
+  }
+  .ci-alert,
+  .ci-table-container,
+  .ci-empty-state,
+  .ci-stat {
+    border-radius: var(--f5-radius-md);
+  }
+  .ci-theme .ci-alert {
+    background: var(--f5-surface-1);
+    border-color: var(--f5-line);
+  }
+  .ci-table__head {
+    background: var(--f5-surface-2);
+    color: var(--f5-text-2);
+  }
+  .ci-table__cell {
+    font-variant-numeric: tabular-nums;
+  }
+  .ci-table__row:hover {
+    background-color: var(--f5-surface-2);
+  }
+  .ci-theme
+    :is(
+      .ci-button,
+      .ci-badge,
+      .ci-search-field,
+      .ci-tabs--pill .ci-tabs__trigger,
+      .ci-tabs--capsule .ci-tabs__trigger,
+      .ci-tabs--capsule .ci-tabs__list,
+      .ci-segmented,
+      .ci-segmented__item
+    ) {
+    border-radius: var(--f5-radius-pill);
+  }
+  .ci-theme .ci-button {
+    transition:
+      transform var(--f5-dur-fast) var(--f5-ease),
+      background-color var(--f5-dur-fast),
+      color var(--f5-dur-fast);
+  }
+  .ci-button:not(:disabled, [aria-disabled="true"]):active {
+    transform: scale(0.98);
+  }
+  .ci-theme :is(.ci-input, .ci-textarea, .ci-native-select__control, .ci-select__trigger) {
+    border-radius: var(--f5-radius-md);
+  }
+  .ci-theme :is(.ci-tabs--capsule, .ci-tabs--pill) .ci-tabs__trigger[data-state="active"],
+  .ci-theme .ci-segmented__item:is([aria-pressed="true"], [data-active="true"]) {
+    color: var(--f5-on-accent);
+    background: var(--f5-accent);
+  }
+  .ci-theme :is(.ci-dialog, .ci-sheet) {
+    background: var(--f5-surface-1);
+    border-color: var(--f5-line-strong);
+    box-shadow: var(--f5-shadow-float);
+  }
+  .ci-dialog {
+    border-radius: var(--f5-radius-xl);
+  }
+  .ci-dialog__overlay {
+    backdrop-filter: blur(8px);
+  }
+  .ci-theme
+    :is(
+      .ci-dropdown-menu__content,
+      .ci-select__content,
+      .ci-popover__content,
+      .ci-tooltip__content
+    ) {
+    border-radius: var(--f5-radius-md);
+    box-shadow: var(--f5-shadow-2);
+  }
+}
+@media (max-width: 640px) {
+  .ci-sidebar-inset .ci-sidebar-shell-header {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .route-tools {
+    gap: 4px;
+  }
+  .route-tools .ci-button--size-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .route-product summary {
+    white-space: nowrap;
+  }
+  .ci-theme .ci-page-header .ci-page-header__description {
+    font-size: var(--f5-fs-sm);
+  }
+  .route-scroll {
+    scrollbar-gutter: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ci-theme
+    :is(
+      .ci-button,
+      .f5-navbar,
+      .f5-navbar__item,
+      .f5-navbar__label,
+      .f5-btn,
+      .f5-btn__icon,
+      .f5-icon
+    ) {
+    transition: none;
+  }
+}
+
+.route-backdrop[data-f5-bg] {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.route-login .ci-heading {
+  font-size: var(--f5-fs-2xl);
+  line-height: 1.15;
+}
+.route-login-about .ci-heading {
+  font-size: var(--f5-fs-3xl);
+}
+.route-login .route-signin {
+  border-radius: var(--f5-widget-r);
+}
+.route-login-about .rounded-card {
+  border-radius: var(--f5-radius-lg);
+  background: var(--f5-surface-1);
+}
+.route-login .ci-button--default {
+  min-height: 48px;
+}
+.route-home-title .ci-page-header__row {
+  align-items: center;
+}
+.route-home-title .ci-page-header .ci-page-header__title {
+  font-size: var(--f5-fs-4xl);
+}
+.route-kicker {
+  margin-block-end: 8px;
+}
+.route-overview {
+  display: grid;
+  gap: var(--f5-space-4);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  margin-bottom: var(--f5-space-5);
+}
+.route-metrics {
+  display: grid;
+  min-width: 0;
+  gap: var(--f5-space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.route-metric,
+.route-endpoint {
+  display: flex;
+  flex-direction: column;
+}
+.route-metric .f5-stat__label {
+  font-size: var(--f5-fs-sm);
+}
+.route-metric .f5-avatar {
+  color: var(--f5-text-2);
+  background: var(--f5-surface-2);
+}
+.route-metric .f5-stat__value {
+  font-size: var(--f5-fs-3xl);
+  line-height: 1.15;
+  margin-bottom: var(--f5-space-1);
+}
+.route-detail {
+  font: var(--f5-fs-xs)/1.5 var(--f5-font-ui);
+  color: var(--f5-text-2);
+}
+.route-meter {
+  margin-top: auto;
+  margin-block-end: 12px;
+  background: var(--f5-surface-3);
+  mask: repeating-linear-gradient(to right, black 0 4px, transparent 4px 6px);
+}
+.route-metric p.route-detail {
+  padding-bottom: 18px;
+}
+.route-metric .route-detail:last-child {
+  margin-top: 4px;
+}
+.route-endpoint {
+  justify-content: space-between;
+  gap: var(--f5-space-4);
+  overflow: hidden;
+}
+.route-lines {
+  width: calc(100% + 2 * var(--f5-body-p));
+  max-width: none;
+  margin-inline: calc(-1 * var(--f5-body-p));
+  height: 96px;
+  color: var(--f5-text-3);
+}
+.route-address {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.route-address code {
+  font: var(--f5-fs-sm)/1.5 var(--ci-font-code);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.route-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--f5-space-2);
+}
+.route-steps li {
+  background: var(--f5-surface-inset);
+  padding: var(--f5-space-4);
+  border-radius: var(--f5-radius-md);
+}
+.route-step-count {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: var(--f5-surface-2);
+  border-radius: 50%;
+  font-weight: 700;
+}
+.ci-theme .route-readiness {
+  padding: var(--f5-space-5);
+  border-radius: var(--f5-radius-lg);
+}
+.route-readiness .ci-alert__title .text-info {
+  color: var(--f5-text-2);
+}
+.route-notices:not(:empty) {
+  margin-top: var(--f5-space-6);
+}
+.route-notices .ci-card.ci-brand-tint {
+  color: var(--f5-text);
+  background: var(--f5-surface-1);
+  border-color: var(--f5-line);
+}
+.route-notices .ci-button--default {
+  background: var(--f5-surface-2);
+  color: var(--f5-text);
+}
+.route-notices .ci-button--default:hover {
+  background: var(--f5-surface-3);
+}
+@media (max-width: 1024px) {
+  .route-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .route-lines {
+    height: 64px;
+  }
+}
+@media (max-width: 640px) {
+  .route-overview {
+    --f5-widget-r: 24px;
+    --f5-widget-body-p: 16px;
+    --f5-widget-p: 6px;
+    gap: 12px;
+  }
+  .route-home-title .f5-btn {
+    --h: 44px;
+    --pad-label: 16px;
+  }
+  .route-metrics {
+    gap: 8px;
+  }
+  .route-metric .f5-avatar {
+    display: none;
+  }
+  .route-metric .f5-stat__value {
+    font-size: var(--f5-fs-2xl);
+  }
+  .route-metric .route-detail {
+    font-size: 12px;
+  }
+  .route-address code {
+    font-size: 13px;
+  }
+  .ci-theme .route-readiness {
+    padding: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .route-overview {
+    --f5-widget-body-p: 12px;
+  }
+  .route-home-title .f5-btn {
+    --pad-label: 12px;
+    font-size: var(--f5-fs-xs);
+  }
+}
+
+.route-product summary {
+  gap: 10px;
+  font-size: 16px;
+}
+.route-product details > ul {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  max-width: calc(100vw - 5rem);
+}
+.route-endpoint-title {
+  font-size: var(--f5-fs-lg);
+  line-height: 1.15;
+}
+.ci-theme .ci-card.route-provider {
+  padding: var(--f5-space-4);
+  border-radius: var(--f5-radius-md);
+  box-shadow: none;
+}
+.ci-theme .ci-card.route-provider:hover {
+  border-color: var(--f5-line-strong);
+  background: var(--f5-surface-2);
+}
+.ci-theme .ci-button.f5-btn--primary {
+  --h: 40px;
+  --pad-label: 18px;
+  min-height: var(--h);
+  border: 0;
+  font-weight: 650;
+}
+.ci-theme .ci-button.f5-btn--primary.ci-button--size-lg {
+  --h: 48px;
+}
+.ci-theme .ci-button.f5-btn--primary.ci-button--size-sm {
+  --h: 36px;
+  --pad-label: 14px;
+}
+.route-tools .ci-button--size-icon,
+.ci-sidebar-shell-header .ci-sidebar-trigger {
+  flex: none;
+}
+@media (max-width: 640px) {
+  .route-home-title .ci-page-header__row {
+    align-items: flex-start;
+  }
+  .route-home-title .ci-page-header__actions {
+    justify-content: flex-start;
+  }
+  .route-home-title .ci-page-header__content {
+    width: 100%;
+  }
+  .route-product summary {
+    gap: 6px;
+  }
+}
+@media (max-width: 480px) {
+  .route-product summary {
+    font-size: 0;
+  }
+  .route-product summary .ci-keak-product-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .route-product summary .ci-keak-switcher-caret {
+    font-size: 14px;
+  }
+  .route-product details > ul {
+    inset-inline-start: -44px;
+    max-width: calc(100vw - 32px);
+  }
+  .ci-sidebar-inset .route-tools {
+    gap: 0;
+  }
+}

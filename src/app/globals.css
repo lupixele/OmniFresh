@@ -14,6 +14,7 @@
 @import "../vendor/framework5/components.min.css" layer(components);
 @import "../vendor/framework5/backgrounds.min.css" layer(components);
 @import "./framework5.css";
+@import "./dashboard.css";
 /* Self-hosted Inter for UI and display text. The browser loads only the subsets it needs. */
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";

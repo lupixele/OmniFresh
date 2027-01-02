@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import EndpointWidget from "@/app/(dashboard)/home/EndpointWidget";
 import Button from "@/shared/components/Button";
@@ -58,6 +58,33 @@ describe("Framework5 dashboard", () => {
         detail: { hiddenSidebarItems: ["providers"] },
       })
     );
+    expect(view.container.querySelector('[href="/dashboard/providers"]')).toBeNull();
+  });
+
+  it("ignores stale initial settings response after a newer sidebar settings event", async () => {
+    let resolveFetch!: (response: Response) => void;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockReturnValue(
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        })
+      )
+    );
+    const view = render(<DashboardDock />);
+    expect(view.container.querySelector('[href="/dashboard/providers"]')).toBeTruthy();
+    fireEvent(
+      window,
+      new CustomEvent(SIDEBAR_SETTINGS_UPDATED_EVENT, {
+        detail: { hiddenSidebarItems: ["providers"] },
+      })
+    );
+    expect(view.container.querySelector('[href="/dashboard/providers"]')).toBeNull();
+    await act(async () => {
+      resolveFetch(new Response(JSON.stringify({ hiddenSidebarItems: [] })));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
     expect(view.container.querySelector('[href="/dashboard/providers"]')).toBeNull();
   });
 

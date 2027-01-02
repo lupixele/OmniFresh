@@ -131,7 +131,7 @@ export default function SegmentedControl(props: SegmentedControlProps) {
     const triggerClass = cn("gap-1.5 whitespace-nowrap", TAB_SIZES[size]);
     return (
       // Same box the kit Tabs root gave the list before panels moved under SegmentedTabs.
-      <div className={cn("flex max-w-full min-w-0 flex-col", className)}>
+      <div className={cn("route-segments flex max-w-full min-w-0 flex-col", className)}>
         <TabsList aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} className={LIST_CLASS}>
           {options.map((option) => (
             <TabsTrigger key={option.value} value={option.value} className={triggerClass}>

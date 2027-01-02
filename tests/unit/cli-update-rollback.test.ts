@@ -1046,7 +1046,7 @@ test(
       assert.match(text, /--rollback-on-failure is not available here/);
       assert.match(text, /Continuing with the standard update, without automatic rollback/);
       // The standard flow ran: it asked npm to install and reported its failure.
-      assert.match(fs.readFileSync(calls, "utf8"), /install -g omniroute@latest/);
+      assert.match(fs.readFileSync(calls, "utf8"), /install -g omnifresh@latest/);
       assert.match(text, /Update failed/);
       assert.equal(code, 1);
     } finally {

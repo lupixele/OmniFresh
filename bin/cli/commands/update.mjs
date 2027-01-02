@@ -50,7 +50,7 @@ export async function getLatestVersion(execFn = execFileAsync, platform = proces
       ...npmExecInvocation(
         platform,
         npmBin(platform),
-        ["view", "omniroute", "version", "--prefer-online"],
+        ["view", "omnifresh", "version", "--prefer-online"],
         { timeoutMs: 15000 }
       )
     );
@@ -72,7 +72,7 @@ function compareVersions(a, b) {
 
 export async function createBackup() {
   const binPath = BIN_DIR;
-  const backupDir = path.join(homedir(), ".omniroute", "backups", `omniroute-${Date.now()}`);
+  const backupDir = path.join(homedir(), ".omniroute", "backups", `omnifresh-${Date.now()}`);
 
   try {
     const { mkdirSync, cpSync, existsSync } = await import("node:fs");
@@ -119,15 +119,15 @@ export async function printPostApplyGuidance(latest, deps = { readPidFile, isPid
   const running = await isServerProcessRunning(deps);
   if (running) {
     printWarning(`Files updated to ${latest}, but the running server is still on the old version.`);
-    printInfo("  Run `omniroute restart` now to apply this update.");
+    printInfo("  Run `omnifresh restart` now to apply this update.");
   } else {
     printInfo(`No running OmniRoute server was detected via the CLI's PID file.`);
     printInfo(
-      `  Start it with \`omniroute serve\` (or restart your existing process) to run ${latest}.`
+      `  Start it with \`omnifresh serve\` (or restart your existing process) to run ${latest}.`
     );
   }
   printInfo(
-    "`omniroute --version` will keep reporting the old version until the process restarts."
+    "`omnifresh --version` will keep reporting the old version until the process restarts."
   );
 }
 
@@ -268,7 +268,7 @@ function reportManagedOutcome(state, { previous, target, stateFile, logFile }) {
 export function registerUpdate(program) {
   program
     .command("update")
-    .description(t("update.checking"))
+    .description(t("update.description"))
     .option("--check", "Check for available update — exit 0 if up-to-date, exit 1 if outdated")
     .option("--apply", "Install latest version automatically (npm install -g)")
     .option("--changelog", "Show changelog for the latest release")
@@ -299,53 +299,54 @@ export async function runUpdateCommand(opts = {}) {
   const latest = await getLatestVersion();
 
   if (!current) {
-    printError("Could not determine current version");
+    printError(t("update.currentUnknown"));
     return 1;
   }
 
   if (!latest) {
-    printError("Could not check latest version. Is npm available?");
+    printError(t("update.latestUnknown"));
     return 1;
   }
 
   if (showChangelog) {
+    const releaseLink = `Changelog: https://github.com/lupixele/OmniFresh/releases/tag/v${latest}`;
     try {
       const { stdout } = await execFileAsync(
-        ...npmExecInvocation(process.platform, npmBin(), ["view", "omniroute", "changelog"], {
+        ...npmExecInvocation(process.platform, npmBin(), ["view", "omnifresh", "changelog"], {
           timeoutMs: 15000,
         })
       );
       if (stdout.trim()) {
         console.log(stdout.trim());
       } else {
-        console.log(`Changelog: https://github.com/your-org/omniroute/releases/tag/v${latest}`);
+        console.log(releaseLink);
       }
     } catch {
-      console.log(`Changelog: https://github.com/your-org/omniroute/releases/tag/v${latest}`);
+      console.log(releaseLink);
     }
     return 0;
   }
 
-  printHeading("OmniRoute Update");
-  console.log(`  Current version: ${current}`);
-  console.log(`  Latest version:  ${latest}`);
+  printHeading(t("update.title"));
+  console.log(`  ${t("update.current", { version: current })}`);
+  console.log(`  ${t("update.latest", { version: latest })}`);
 
   const cmp = compareVersions(current, latest);
   if (cmp >= 0) {
-    printSuccess("You are running the latest version!");
+    printSuccess(t("update.upToDate", { version: current }));
     return 0;
   }
 
-  console.log(`\n  Update available: ${current} → ${latest}`);
+  console.log(`\n  ${t("update.available", { current, latest })}`);
 
   if (checkOnly) {
-    console.log("\n  Run `omniroute update --apply` to install automatically.");
+    console.log(`\n  ${t("update.applyHint")}`);
     return 1; // exit 1 = outdated (useful for scripts)
   }
 
   if (dryRun) {
     console.log(
-      "\n  [DRY RUN] Would run: npm install -g omniroute@latest --include=optional --legacy-peer-deps --ignore-scripts"
+      "\n  [DRY RUN] Would run: npm install -g omnifresh@latest --include=optional --legacy-peer-deps --ignore-scripts"
     );
     if (!skipBackup) console.log("  [DRY RUN] Would create backup in ~/.omniroute/backups/");
     if (rollbackOnFailure) {
@@ -357,12 +358,12 @@ export async function runUpdateCommand(opts = {}) {
   }
 
   if (!skipBackup) {
-    printInfo("Creating backup...");
+    printInfo(t("backup.creating"));
     const backupPath = await createBackup();
     if (backupPath) {
-      printSuccess(`Backup created: ${backupPath}`);
+      printSuccess(t("backup.done", { path: backupPath }));
     } else {
-      printError("Failed to create backup. Aborting update.");
+      printError(t("update.backupFailed"));
       return 1;
     }
   }
@@ -371,11 +372,11 @@ export async function runUpdateCommand(opts = {}) {
     const readline = await import("node:readline");
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     const answer = await new Promise((resolve) =>
-      rl.question(`Proceed with update to ${latest}? [y/N] `, resolve)
+      rl.question(`${t("update.confirm", { latest })} [y/N] `, resolve)
     );
     rl.close();
     if (!/^y(es)?$/i.test(answer)) {
-      printInfo("Update aborted.");
+      printInfo(t("common.cancelled"));
       return 0;
     }
   }
@@ -385,19 +386,19 @@ export async function runUpdateCommand(opts = {}) {
     if (managed.handled) return managed.exitCode;
   }
 
-  printInfo("Updating OmniRoute...");
+  printInfo(t("update.installing", { latest }));
   try {
     const { execSync } = await import("child_process");
     // --include=optional keeps the optionalDependencies (better-sqlite3, keytar,
     // tls-client, llmlingua SLM stack) on update so an omit=optional config can't drop them.
     execSync(
-      "npm install -g omniroute@latest --include=optional --legacy-peer-deps --ignore-scripts",
+      "npm install -g omnifresh@latest --include=optional --legacy-peer-deps --ignore-scripts",
       {
         stdio: "inherit",
       }
     );
     // Trust-but-verify: `npm install -g` exits 0 even when a shadowing local install
-    // (e.g. ~/node_modules/omniroute ahead of the global prefix on PATH) means the
+    // (e.g. ~/node_modules/omnifresh ahead of the global prefix on PATH) means the
     // binary the user actually runs was not touched. Re-read the running binary's
     // version and warn instead of lying about success (#9475).
     const afterVersion = await getCurrentVersion();
@@ -406,19 +407,19 @@ export async function runUpdateCommand(opts = {}) {
         `Global install updated to ${latest}, but the running binary still reports ${afterVersion}.`
       );
       console.log(
-        "  A local `node_modules/omniroute` is likely shadowing the global install on PATH."
+        "  A local `node_modules/omnifresh` is likely shadowing the global install on PATH."
       );
       console.log("  Diagnose with:");
-      console.log("    which -a omniroute");
-      console.log("    command -v omniroute");
+      console.log("    which -a omnifresh");
+      console.log("    command -v omnifresh");
       console.log("    npm prefix -g");
       console.log(
-        "  Then remove the shadowing local copy (e.g. `npm uninstall omniroute` from its directory)"
+        "  Then remove the shadowing local copy (e.g. `npm uninstall omnifresh` from its directory)"
       );
       console.log("  or reorder PATH so the global bin comes first.");
       return 1;
     }
-    printSuccess(`Installed omniroute@${latest} to disk.`);
+    printSuccess(`Installed omnifresh@${latest} to disk.`);
     await printPostApplyGuidance(latest);
     return 0;
   } catch (err) {

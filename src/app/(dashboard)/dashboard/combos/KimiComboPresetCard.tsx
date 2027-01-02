@@ -36,11 +36,7 @@ export default function KimiComboPresetCard({
   // Kimi partner-brand blue on purpose: a brand tint, not a semantic colour. The kit derives the
   // border and the bolt's ink, which hold AA on the tint in every look.
   return (
-    <Card
-      padding="sm"
-      brandColor={KIMI_BRAND_COLOR}
-      className="border-2 shadow-[0_2px_10px_-4px_color-mix(in_srgb,var(--ci-brand)_45%,transparent)]"
-    >
+    <Card padding="sm" brandColor={KIMI_BRAND_COLOR} className="route-preset">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface">
@@ -51,7 +47,14 @@ export default function KimiComboPresetCard({
             <p className="mt-0.5 text-xs text-text-muted">{t("kimiPresetDescription")}</p>
           </div>
         </div>
-        <Button size="sm" icon="add" loading={creating} onClick={onCreate} className="shrink-0">
+        <Button
+          size="sm"
+          variant="secondary"
+          icon="add"
+          loading={creating}
+          onClick={onCreate}
+          className="shrink-0"
+        >
           {t("kimiPresetCta")}
         </Button>
       </div>

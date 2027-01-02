@@ -97,7 +97,7 @@ function resolveBundledPlugin() {
     throw new Error(
       `Bundled @omniroute/opencode-plugin not found at ${BUNDLED_PLUGIN_DIR}.\n` +
         `This usually means omniroute was installed from a source tree that does not ` +
-        `include the workspace package. Try reinstalling omniroute (npm install -g omniroute) ` +
+        `include the workspace package. Try reinstalling omnifresh (npm install -g omnifresh) ` +
         `or run \`cd @omniroute/opencode-plugin && npm install && npm run build\` from the source repo.`
     );
   }

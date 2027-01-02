@@ -159,29 +159,24 @@ describe("Sidebar rendered with the kit Sidebar family", () => {
     expect(group.closest("[data-slot=sidebar-menu-item]")).not.toBeNull();
   });
 
-  it("puts the search at the top of SidebarContent, sticky above the scrolling nav (spec §3.7)", async () => {
+  it("keeps search outside the scrollable nav so it cannot cover a focused link", async () => {
     render(<Harness />);
     const navEl = await screen.findByRole("navigation", { name: "Main navigation" });
     const search = screen.getByRole("searchbox");
-    const content = search.closest("[data-slot=sidebar-content]");
+    const header = search.closest("[data-slot=sidebar-header]");
+    const content = navEl.closest("[data-slot=sidebar-content]");
+    expect(header).not.toBeNull();
     expect(content).not.toBeNull();
-    expect(search.closest("[data-slot=sidebar-header]")).toBeNull();
-    // First in the content, before the navigation landmark, and kept in view while it scrolls.
-    expect(content!.firstElementChild!.contains(search)).toBe(true);
-    const sticky = content!.firstElementChild!.className;
-    expect(sticky).toContain("sticky");
-    // The content has 8 px top padding: offset the sticky box up by it (-top-2) and grow it back
-    // (-mt-2 pt-2) so scrolled rows cannot peek through a strip above the search.
-    expect(sticky).toMatch(/(^|\s)-top-2(\s|$)/);
-    expect(sticky).toMatch(/(^|\s)-mt-2(\s|$)/);
-    expect(sticky).toMatch(/(^|\s)pt-2(\s|$)/);
-    expect(content!.contains(navEl)).toBe(true);
-    // Shift+Tab onto a row under the sticky box scrolls it clear of the box (WCAG 2.4.11).
-    expect(navEl.className).toContain("[&_a]:scroll-mt-14");
-    expect(navEl.className).toContain("[&_button]:scroll-mt-14");
+    expect(header!.nextElementSibling).toBe(content);
+    expect(content!.contains(search)).toBe(false);
+    await userEvent.setup().type(search, "Providers");
+    expect(
+      within(navEl)
+        .getByRole("link", { name: /^Providers\b/ })
+        .getAttribute("href")
+    ).toBe("/dashboard/providers");
   });
-
-  it("gives the footer actions full-width rows so their labels never truncate", async () => {
+  it("keeps full labels on both footer actions", async () => {
     render(<Harness />);
     await screen.findByRole("navigation", { name: "Main navigation" });
     for (const name of ["Restart", "Shutdown"]) {

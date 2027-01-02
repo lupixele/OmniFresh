@@ -51,17 +51,28 @@ export default function DashboardDock() {
 
   useEffect(() => {
     const controller = new AbortController();
-    function apply(settings: Record<string, unknown>) {
-      if (HIDDEN_SIDEBAR_ITEMS_SETTING_KEY in settings)
+    const updatedByEvent = new Set<string>();
+    function apply(settings: Record<string, unknown>, fromEvent: boolean) {
+      if (
+        HIDDEN_SIDEBAR_ITEMS_SETTING_KEY in settings &&
+        (fromEvent || !updatedByEvent.has(HIDDEN_SIDEBAR_ITEMS_SETTING_KEY))
+      ) {
+        if (fromEvent) updatedByEvent.add(HIDDEN_SIDEBAR_ITEMS_SETTING_KEY);
         setHidden(normalizeHiddenSidebarItems(settings[HIDDEN_SIDEBAR_ITEMS_SETTING_KEY]));
-      if (HIDDEN_SIDEBAR_SECTIONS_SETTING_KEY in settings)
+      }
+      if (
+        HIDDEN_SIDEBAR_SECTIONS_SETTING_KEY in settings &&
+        (fromEvent || !updatedByEvent.has(HIDDEN_SIDEBAR_SECTIONS_SETTING_KEY))
+      ) {
+        if (fromEvent) updatedByEvent.add(HIDDEN_SIDEBAR_SECTIONS_SETTING_KEY);
         setSections(normalizeHiddenSidebarSections(settings[HIDDEN_SIDEBAR_SECTIONS_SETTING_KEY]));
+      }
     }
-    const update = (event: Event) => apply((event as CustomEvent).detail ?? {});
+    const update = (event: Event) => apply((event as CustomEvent).detail ?? {}, true);
     window.addEventListener(SIDEBAR_SETTINGS_UPDATED_EVENT, update);
     fetch("/api/settings", { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : {}))
-      .then(apply)
+      .then((settings) => apply(settings ?? {}, false))
       .catch(() => {
         /* Keep the default shortcuts while settings are unavailable. */
       });

@@ -7,8 +7,11 @@ import { gotoDashboardRoute } from "./helpers/dashboardAuth";
 // `.ci-sidebar[data-side="right"] { order: 2 }` used to lay the aside out on the LEFT.
 test("desktop sidebar stays on the right under dir=rtl, rail on the content edge", async ({
   page,
+  baseURL,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  if (!baseURL) throw new Error("Dashboard baseURL is required");
+  await page.context().addCookies([{ name: "ci_sidebar_state", value: "1", url: baseURL }]);
   await gotoDashboardRoute(page, "/home");
   const sidebar = page.locator('aside[data-slot="sidebar"]');
   await expect(sidebar).toBeVisible();
@@ -30,6 +33,7 @@ test("desktop sidebar stays on the right under dir=rtl, rail on the content edge
         viewport: document.documentElement.clientWidth,
         asideLeft: a.left,
         asideRight: a.right,
+        topInset: a.top,
         mainRight: m.right,
         railLeft: r.left,
         railRight: r.right,
@@ -47,8 +51,9 @@ test("desktop sidebar stays on the right under dir=rtl, rail on the content edge
   const layout = await measure();
 
   expect(layout.order).toBe("0");
-  // Aside flush with the right edge of the viewport; the content to its left.
-  expect(Math.abs(layout.asideRight - layout.viewport)).toBeLessThanOrEqual(1);
+  // The floating drawer uses the same inset at the top and inline start.
+  expect(layout.topInset).toBeGreaterThan(0);
+  expect(Math.abs(layout.viewport - layout.asideRight - layout.topInset)).toBeLessThanOrEqual(1);
   expect(layout.mainRight).toBeLessThanOrEqual(layout.asideLeft + 1);
   // Rail inside the aside, on its left (content-facing) edge.
   expect(layout.railLeft).toBeGreaterThanOrEqual(layout.asideLeft - 0.5);

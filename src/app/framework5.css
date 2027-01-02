@@ -58,8 +58,16 @@ html:root[data-f5-accent][dir="rtl"] {
   --ci-font-ui: "Vazirmatn", var(--f5-font);
   --ci-font-display: var(--ci-font-ui);
 }
+/* Framework5's carved button mask is anchored to the physical left.
+   Mirror only its paint so RTL labels and icons retain their direction. */
+[dir="rtl"] .f5-btn:has(> .f5-btn__icon):not(.f5-btn--icon)::before,
+[dir="rtl"] .f5-btn:has(> .f5-btn__icon):not(.f5-btn--icon)::after {
+  scale: -1 1;
+}
 html:root[data-f5-accent]:not([data-ci-appearance]) {
   --f5-accent: #9dff3a;
+  --f5-accent-2: color-mix(in oklab, var(--f5-accent) 62%, white);
+  --f5-accent-soft: color-mix(in oklab, var(--f5-accent) 20%, var(--f5-surface-1));
   --f5-accent-rgb: 157 255 58;
 }
 html:root[data-f5-accent][data-theme="dark"] {
@@ -149,14 +157,6 @@ html[data-theme="light"] .f5-navbar__item[aria-current] .f5-navbar__label {
   background: var(--f5-surface-1);
   border-color: var(--f5-line);
 }
-.ci-sidebar-provider .ci-sidebar {
-  border-color: var(--f5-line);
-}
-.ci-sidebar__menu-button,
-.ci-sidebar__group-trigger {
-  border-radius: var(--f5-radius-md);
-}
-.ci-sidebar__group-trigger-label,
 .ci-eyebrow,
 .route-kicker {
   font: var(--f5-fw-regular) var(--f5-fs-xs)/1.4 var(--f5-font-eyebrow);

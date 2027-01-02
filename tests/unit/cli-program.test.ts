@@ -12,9 +12,9 @@ test("createProgram returns a Command instance", () => {
   assert.equal(typeof program.commands, "object", "has commands array");
 });
 
-test("program name is 'omniroute'", () => {
+test("program name is 'omnifresh'", () => {
   const program = createProgram();
-  assert.equal(program.name(), "omniroute");
+  assert.equal(program.name(), "omnifresh");
 });
 
 test("program description is non-empty", () => {
@@ -180,10 +180,14 @@ test("nodes endpoint commands keep the global server target separate from payloa
       let capturedMethod = "";
       let capturedBody: Record<string, unknown> = {};
       globalThis.fetch = (async (url, init) => {
+        // update reads the saved node first
+        if (init?.method !== expectedMethod) {
+          return Response.json({ nodes: [{ id: "node-1", name: "Node", prefix: "node" }] });
+        }
         capturedUrl = String(url);
         capturedMethod = String(init?.method);
         capturedBody = JSON.parse(String(init?.body));
-        return new Response(JSON.stringify({ id: "node-1" }), {
+        return new Response(JSON.stringify({ node: { id: "node-1" } }), {
           status: 200,
           headers: { "content-type": "application/json" },
         });

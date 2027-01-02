@@ -183,7 +183,7 @@ test("#15327 getLatestVersion passes no argv array on win32", async () => {
 
   assert.deepEqual(call.args, [], "win32 must not pass an argv array alongside shell:true");
   assert.equal(dep0190WouldFire(call.args, call.options), false);
-  assert.equal(call.file, "npm.cmd view omniroute version --prefer-online");
+  assert.equal(call.file, "npm.cmd view omnifresh version --prefer-online");
   // The #4376 query itself is unchanged.
   assert.ok(call.file.includes("--prefer-online"));
 });
@@ -200,7 +200,7 @@ test("#15327 getLatestVersion keeps its argv array off win32", async () => {
 
   const call = captured as unknown as { file: string; args: string[] };
   assert.equal(call.file, "npm");
-  assert.deepEqual(call.args, ["view", "omniroute", "version", "--prefer-online"]);
+  assert.deepEqual(call.args, ["view", "omnifresh", "version", "--prefer-online"]);
 });
 
 test("#15327 the shell is still enabled exactly where #11335 needed it", () => {

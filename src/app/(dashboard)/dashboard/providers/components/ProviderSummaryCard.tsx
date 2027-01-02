@@ -10,10 +10,7 @@ import { CategoryDot } from "./CategoryDot";
 import ProviderDisplayModeControl from "./ProviderDisplayModeControl";
 import ProviderBulkModelSync, { type ProviderBulkModelSyncProps } from "./ProviderBulkModelSync";
 import NewModelsButton from "./NewModelsButton";
-
-type ProviderMessageTranslator = ((key: string, values?: Record<string, unknown>) => string) & {
-  has?: (key: string) => boolean;
-};
+import { providerText, type ProviderMessageTranslator } from "../[id]/providerCredentialText";
 
 type SummaryStat = {
   configured: number;
@@ -49,7 +46,7 @@ interface ProviderSummaryCardProps {
   onBatchTest(mode: string): void;
   onCategoryChange(category: string | null, freeOnly: boolean): void;
   onDisplayModeChange(mode: ProviderDisplayMode): void;
-  onNewProvider(): void;
+  onNewProvider?(): void;
   onImportFromFile(): void;
   onImportOAuthExport?(): void;
   searchQuery: string;
@@ -60,24 +57,6 @@ interface ProviderSummaryCardProps {
   t: ProviderMessageTranslator;
   tc: ProviderMessageTranslator;
   testingMode: string | null;
-}
-
-function providerText(
-  t: ProviderMessageTranslator,
-  key: string,
-  fallback: string,
-  values?: Record<string, unknown>
-): string {
-  if (typeof t.has === "function" && t.has(key)) {
-    return t(key, values);
-  }
-  if (values) {
-    return Object.entries(values).reduce(
-      (acc, [name, value]) => acc.replaceAll(`{${name}}`, String(value)),
-      fallback
-    );
-  }
-  return fallback;
 }
 
 const SERVICE_KIND_CHIPS: Array<{ key: string; icon: string; labelKey: string; fallback: string }> =
@@ -179,10 +158,10 @@ export default function ProviderSummaryCard({
   ].filter((category) => category.key !== "no-auth" || category.stat.total > 0);
 
   return (
-    <Card padding="sm">
+    <Card className="route-catalog">
       <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="relative flex-1 min-w-[160px]">
+        <div className="route-catalog-search">
+          <div className="relative min-w-0">
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -203,7 +182,7 @@ export default function ProviderSummaryCard({
               />
             )}
           </div>
-          <div className="relative flex-1 min-w-[160px]">
+          <div className="relative min-w-0">
             <Input
               value={modelSearchQuery}
               onChange={(e) => setModelSearchQuery(e.target.value)}
@@ -244,9 +223,13 @@ export default function ProviderSummaryCard({
             onChange={onDisplayModeChange}
             t={t}
           />
-          <Button size="sm" icon="add" onClick={onNewProvider}>
-            {providerText(t, "onboardingWizardShort", "Onboarding Wizard")}
-          </Button>
+        </div>
+        <div className="route-catalog-actions">
+          {onNewProvider && (
+            <Button size="sm" icon="add" onClick={onNewProvider}>
+              {providerText(t, "onboardingWizardShort", "Onboarding Wizard")}
+            </Button>
+          )}
           <Button size="sm" variant="secondary" icon="upload_file" onClick={onImportFromFile}>
             {providerText(t, "importFromFile", "Import from file")}
           </Button>
@@ -270,7 +253,7 @@ export default function ProviderSummaryCard({
           </Button>
         </div>
 
-        <div className="border-t border-border pt-3 flex flex-wrap items-center gap-2 [&>button]:grow [&>button]:justify-center sm:[&>button]:grow-0">
+        <div className="route-catalog-filters">
           {categories.map((cat) => {
             const isActive =
               (cat.key === null && !activeCategory && !showFreeOnly) ||
@@ -302,7 +285,7 @@ export default function ProviderSummaryCard({
           })}
         </div>
 
-        <div className="border-t border-border pt-3 flex flex-wrap items-center gap-2 [&>button]:grow [&>button]:justify-center sm:[&>button]:grow-0">
+        <div className="route-catalog-filters">
           <span className="ci-eyebrow mr-1" data-size="2xs" data-weight="medium">
             {providerText(t, "filterByMedia", "Media")}
           </span>

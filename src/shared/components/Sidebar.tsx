@@ -79,6 +79,20 @@ export function useSidebarSide(): "left" | "right" {
 }
 
 const isE2EMode = process.env.NEXT_PUBLIC_OMNIROUTE_E2E_MODE === "1";
+const SECTION_ICONS: Record<SidebarSectionId, string> = {
+  home: "home",
+  pinned: "push_pin",
+  "omni-proxy": "hub",
+  analytics: "bar_chart",
+  costs: "account_balance_wallet",
+  monitoring: "monitor_heart",
+  devtools: "terminal",
+  "agentic-features": "neurology",
+  "other-features": "extension",
+  configuration: "tune",
+  help: "help",
+};
+
 const DEFAULT_EXPANDED: SidebarSectionId = "omni-proxy";
 const EXPANDED_SECTIONS_KEY = "sidebar-expanded-sections";
 const PINNED_SECTIONS_KEY = "sidebar-pinned-sections";
@@ -506,9 +520,9 @@ export default function Sidebar({ isMacElectron = false }: SidebarProps) {
     const showPin = !collapsed && item.id !== "home";
     const title = item.subtitle ? `${item.label} — ${item.subtitle}` : item.label;
     // On the active (accent) row the subtitle inherits the accent ink; elsewhere it is muted.
-    const subtitleClassName = active
-      ? "truncate text-[10px]"
-      : "truncate text-[10px] text-text-muted";
+    const accessibleName =
+      collapsed || !item.subtitle ? item.label : `${item.label} ${item.subtitle}`;
+    const subtitleClassName = active ? "truncate text-xs" : "truncate text-xs text-text-muted";
     const content = (
       <>
         <Icon name={item.icon} size={18} fill={active} />
@@ -532,18 +546,13 @@ export default function Sidebar({ isMacElectron = false }: SidebarProps) {
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={collapsed ? item.label : undefined}
+              aria-label={accessibleName}
               title={title}
             >
               {content}
             </a>
           ) : (
-            <Link
-              href={item.href}
-              prefetch={false}
-              aria-label={collapsed ? item.label : undefined}
-              title={title}
-            >
+            <Link href={item.href} prefetch={false} aria-label={accessibleName} title={title}>
               {content}
             </Link>
           )}
@@ -552,6 +561,7 @@ export default function Sidebar({ isMacElectron = false }: SidebarProps) {
           // The kit action places itself at the row's inline end (RTL-safe), pads the row for it
           // and takes the active row's ink. A pin that is off shows on row hover or focus only.
           <SidebarMenuAction
+            aria-pressed={isItemPinned}
             showOnHover={!isItemPinned}
             onClick={(e) => {
               e.preventDefault();
@@ -642,7 +652,7 @@ export default function Sidebar({ isMacElectron = false }: SidebarProps) {
                   logoSrc={customLogo}
                   className="max-w-full flex-nowrap gap-1.5 whitespace-nowrap [&>.ci-keak-logo]:text-[1.1rem] [&>.ci-keak-product-icon]:size-7 [&_.ci-keak-product]:text-[0.95rem]"
                 />
-                <span className="text-xs text-text-muted">v{APP_CONFIG.version}</span>
+                <span className="route-version">v{APP_CONFIG.version}</span>
               </>
             )}
           </Link>
@@ -658,15 +668,8 @@ export default function Sidebar({ isMacElectron = false }: SidebarProps) {
             </SidebarTrigger>
           )}
         </div>
-      </SidebarHeader>
-
-      <SidebarContent>
-        {/* Search at the top of the content (spec §3.7), sticky: SidebarContent is the scroll
-            container, so the box stays in view while the 100+ items scroll under it. */}
         {!collapsed && (
-          // -top-2 / -mt-2 pt-2 cover the content's 8 px top padding, so scrolled rows do not
-          // peek through a strip above the box.
-          <div className="sticky -top-2 z-10 -mt-2 bg-[var(--ci-color-background)] pt-2 pb-1">
+          <div className="route-nav-search">
             <Input
               type="search"
               value={searchQuery}
@@ -679,11 +682,9 @@ export default function Sidebar({ isMacElectron = false }: SidebarProps) {
             />
           </div>
         )}
-        {/* scroll-mt-14 (≈ the sticky search box) keeps a focused row clear of it on Shift+Tab. */}
-        <nav
-          aria-label={t("mainNavigation")}
-          className="flex flex-col gap-3 [&_a]:scroll-mt-14 [&_button]:scroll-mt-14"
-        >
+      </SidebarHeader>
+      <SidebarContent>
+        <nav aria-label={t("mainNavigation")} className="route-nav">
           {isSearching && displaySections.length === 0 && (
             <p className="px-2 py-3 text-xs text-text-muted">{tc("noResults")}</p>
           )}
@@ -731,7 +732,12 @@ export default function Sidebar({ isMacElectron = false }: SidebarProps) {
                 open={isExpanded}
                 onOpenChange={() => toggleSection(sectionId)}
               >
-                <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+                <SidebarGroupLabel>
+                  <span aria-hidden="true" className="f5-icon">
+                    {SECTION_ICONS[sectionId]}
+                  </span>
+                  <span className="truncate">{section.title}</span>
+                </SidebarGroupLabel>
                 {sectionId !== "pinned" && (
                   <SidebarGroupAction
                     showOnHover
@@ -760,9 +766,7 @@ export default function Sidebar({ isMacElectron = false }: SidebarProps) {
         }}
       >
         {!isE2EMode && <CloudSyncStatus collapsed={collapsed} />}
-        {/* One full-width row per action: side by side, "Shutdown" truncated at the 16 rem width
-            (and longer locales truncate both). */}
-        <div className="flex flex-col gap-1">
+        <div className="route-power">
           <Button
             variant="ghost"
             size="sm"

@@ -60,16 +60,14 @@ export default function AppearanceTab() {
     system: t("themeSystem"),
   };
 
-  const paletteOptions: Record<string, { label: string; description: string; icon: string }> = {
+  const paletteOptions: Record<string, { label: string; description: string }> = {
     editions: {
       label: t("paletteEditions"),
       description: t("paletteEditionsDesc"),
-      icon: "brush",
     },
     classic: {
       label: t("paletteClassic"),
       description: t("paletteClassicDesc"),
-      icon: "history",
     },
   };
 
@@ -149,7 +147,7 @@ export default function AppearanceTab() {
     : 180;
 
   return (
-    <Card title={t("appearance")} icon="palette">
+    <Card title={t("appearance")} icon="palette" className="route-appearance">
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <div>
@@ -165,6 +163,7 @@ export default function AppearanceTab() {
 
         <div className="pt-4 border-t border-border">
           <RadioGroup
+            className="route-theme-choice"
             aria-label={t("themeSelectionAria")}
             columns={3}
             minItemWidth="9rem"
@@ -177,18 +176,25 @@ export default function AppearanceTab() {
                 card
                 value={option}
                 label={
-                  <span className="flex items-center gap-2">
-                    <Icon
-                      name={
-                        option === "light"
-                          ? "light_mode"
-                          : option === "dark"
-                            ? "dark_mode"
-                            : "contrast"
-                      }
-                      size={18}
-                    />
-                    {themeOptionLabels[option] || option}
+                  <span className="route-theme-option" data-preview={option}>
+                    <span className="route-theme-sample" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <Icon
+                        name={
+                          option === "light"
+                            ? "light_mode"
+                            : option === "dark"
+                              ? "dark_mode"
+                              : "contrast"
+                        }
+                        size={18}
+                      />
+                      {themeOptionLabels[option] || option}
+                    </span>
                   </span>
                 }
               />
@@ -215,7 +221,7 @@ export default function AppearanceTab() {
                 value={option}
                 label={
                   <span className="flex items-center gap-2">
-                    <Icon name={paletteOptions[option].icon} size={18} />
+                    <span aria-hidden="true" className="route-swatch" data-palette={option} />
                     {paletteOptions[option].label}
                   </span>
                 }

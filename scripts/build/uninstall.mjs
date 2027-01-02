@@ -152,7 +152,7 @@ if (uninstallAlreadyInProgress) {
 } else {
   console.log("🗑️ Removing npm package...");
   try {
-    execSync("npm uninstall -g omniroute", {
+    execSync("npm uninstall -g omnifresh", {
       stdio: "inherit",
       env: {
         ...process.env,

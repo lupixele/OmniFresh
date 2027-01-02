@@ -55,7 +55,6 @@ describe("ProviderSummaryCard category counts", () => {
         onBatchTest={() => {}}
         onCategoryChange={() => {}}
         onDisplayModeChange={() => {}}
-        onNewProvider={() => {}}
         onImportFromFile={() => {}}
         searchQuery=""
         setModelSearchQuery={() => {}}
@@ -67,6 +66,7 @@ describe("ProviderSummaryCard category counts", () => {
         testingMode={null}
       />
     );
+    expect(screen.queryByRole("button", { name: "Onboarding Wizard" })).toBeNull();
     const chips = [...container.querySelectorAll<HTMLButtonElement>("button[aria-pressed]")].filter(
       (b) => /2\/9/.test(b.textContent ?? "")
     );
@@ -124,6 +124,7 @@ it("syncs the selected providers and shows which catalog failed", async () => {
     />
   );
 
+  expect(screen.getAllByRole("button", { name: "Onboarding Wizard" })).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: "bulkSyncModels" }));
   const dialog = within(screen.getByRole("dialog"));
   fireEvent.click(dialog.getByRole("checkbox", { name: "Groq" }));

@@ -163,7 +163,7 @@ test(
     assert.ok(fs.existsSync(path.join(sandbox.root, kept[0], "claude")));
     const calls = readCalls(sandbox);
     assert.match(calls, /^pm2 delete omniroute$/m);
-    assert.match(calls, /^npm uninstall -g omniroute$/m);
+    assert.match(calls, /^npm uninstall -g omnifresh$/m);
   }
 );
 
@@ -177,6 +177,6 @@ test(
     assert.equal(exitCode, 0, output);
     assert.ok(fs.existsSync(path.join(sandbox.dataDir, "storage.sqlite")), "data directory kept");
     assert.match(output, new RegExp(sandbox.dataDir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-    assert.match(readCalls(sandbox), /^npm uninstall -g omniroute$/m);
+    assert.match(readCalls(sandbox), /^npm uninstall -g omnifresh$/m);
   }
 );

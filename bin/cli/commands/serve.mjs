@@ -91,7 +91,7 @@ export function registerServe(program) {
     .option("--daemon", t("serve.daemon"))
     .option("--log", t("serve.log"))
     .option("--no-recovery", t("serve.no_recovery"))
-    .option("--max-restarts <n>", t("serve.max_restarts"), parseInt, 2)
+    .option("--max-restarts <n>", t("serve.max_restarts"), (v) => parseInt(v, 10), 2)
     .option("--headless", t("serve.headless"))
     .option("--tray", t("serve.tray") || "Start in the system tray (desktop only)")
     .option("--no-tray", t("serve.no_tray") || "Disable system tray icon")
@@ -272,18 +272,18 @@ export async function runServe(opts = {}) {
     const isNvm = nodeExec.includes(".nvm") || nodeExec.includes("nvm");
     if (isMise) {
       console.error(
-        "  \x1b[33m⚠ mise detected:\x1b[0m If you installed via `npm install -g omniroute`,"
+        "  \x1b[33m⚠ mise detected:\x1b[0m If you installed via `npm install -g omnifresh`,"
       );
-      console.error("    try: \x1b[36mnpx omniroute@latest\x1b[0m  (downloads a fresh copy)");
-      console.error("    or:  \x1b[36mmise exec -- npx omniroute\x1b[0m");
+      console.error("    try: \x1b[36mnpx omnifresh@latest\x1b[0m  (downloads a fresh copy)");
+      console.error("    or:  \x1b[36mmise exec -- npx omnifresh\x1b[0m");
     } else if (isNvm) {
       console.error(
         "  \x1b[33m⚠ nvm detected:\x1b[0m Try reinstalling after loading the correct Node version:"
       );
-      console.error("    \x1b[36mnvm use --lts && npm install -g omniroute\x1b[0m");
+      console.error("    \x1b[36mnvm use --lts && npm install -g omnifresh\x1b[0m");
     } else {
-      console.error("  Try: \x1b[36mnpm install -g omniroute\x1b[0m  (reinstall)");
-      console.error("  Or:  \x1b[36mnpx omniroute@latest\x1b[0m");
+      console.error("  Try: \x1b[36mnpm install -g omnifresh\x1b[0m  (reinstall)");
+      console.error("  Or:  \x1b[36mnpx omnifresh@latest\x1b[0m");
     }
     process.exit(1);
   }
